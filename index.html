@@ -1,20 +1,766 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sherif Mousa (Shatrix) · Systems engineer, silicon to screen</title>
+<meta name="description" content="Sherif Mousa, systems engineer in Stuttgart. Since 2010, across the whole stack: hardware bring-up, boot and kernels, secure boot, integration, full system builds with Yocto, AOSP and Buildroot, Android apps, local AI and self-hosted infrastructure.">
+<link rel="canonical" href="https://shatrix.github.io/">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Sherif Mousa · Systems engineer, silicon to screen">
+<meta property="og:description" content="From the board to the app: bring-up, boot, kernels, secure chains, integration, full system builds, Android, AI and the servers it runs on.">
+<meta property="og:url" content="https://shatrix.github.io/">
+<meta property="og:image" content="https://shatrix.github.io/assets/sherif.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="color-scheme" content="dark light">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3E.b%7Bfill:%2316150f%7D.p%7Bstroke:%2316150f%7D.a%7Bfill:%23c2410c%7D@media(prefers-color-scheme:dark)%7B.b%7Bfill:%23ece7dc%7D.p%7Bstroke:%23ece7dc%7D.a%7Bfill:%23f07a45%7D%7D%3C/style%3E%3Crect class='b' x='7' y='7' width='18' height='18'/%3E%3Cg class='p' stroke-width='2'%3E%3Cpath d='M11 2v5M16 2v5M21 2v5M11 25v5M16 25v5M21 25v5M2 11h5M2 16h5M2 21h5M25 11h5M25 16h5M25 21h5'/%3E%3C/g%3E%3Crect class='a' x='11' y='11' width='4' height='4'/%3E%3C/svg%3E">
+<!-- Bunny Fonts: a GDPR-friendly mirror of Google Fonts, no visitor logging -->
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link rel="stylesheet" href="https://fonts.bunny.net/css?family=archivo:400,400i,600|archivo-narrow:600,700|ibm-plex-mono:400,500|ibm-plex-sans-arabic:500&display=swap">
+<style>
+:root {
+  /* dark is the default; light only when the visitor picks it (data-theme="light" on <html>) */
+  color-scheme: dark;
+  --paper: #0d0d0b;
+  --paper-2: #161512;
+  --ink: #ece7dc;
+  --ink-2: #a8a295;
+  --hair: #34322b;
+  --grid: rgba(236, 231, 220, .035);
+  --accent: #f07a45;
+  --display: "Archivo Narrow", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --body: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+  --arabic: "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif;
+  --pad: clamp(1.1rem, 4vw, 2.75rem);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --paper: #f4f1ea;
+  --paper-2: #ebe6da;
+  --ink: #16150f;
+  --ink-2: #57534a;
+  --hair: #d3ccbc;
+  --grid: rgba(22, 21, 15, .045);
+  --accent: #b43b0a;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font: 400 1rem/1.55 var(--body);
+  font-feature-settings: "kern", "liga";
+}
+a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 50%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 3px; transition: color .15s, text-decoration-color .15s; }
+a:hover { text-decoration-color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+::selection { background: var(--accent); color: var(--paper); }
+
+.sheet { max-width: 1140px; margin: 0 auto; padding: 0 var(--pad) 3rem; }
+.mono { font-family: var(--mono); }
+.accent { color: var(--accent); }
+
+/* ---------- document header ---------- */
+.doc-head {
+  display: flex; flex-wrap: wrap; gap: .35rem 1.5rem; align-items: baseline; justify-content: space-between;
+  padding: 1.1rem 0 .55rem;
+  border-bottom: 3px solid var(--ink);
+  font: 500 .74rem/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+}
+.doc-head .brand { font: 700 1.05rem/1 var(--display); letter-spacing: .18em; }
+.doc-head .meta { color: var(--ink-2); display: inline-flex; gap: .9rem; align-items: baseline; }
+.mode { font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--ink-2); background: none; border: 1px solid var(--hair); padding: .2rem .45rem; cursor: pointer; }
+.mode:hover { border-color: var(--ink); }
+.mode:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mode span { padding: 0 .15rem; }
+.mode .on { color: var(--paper); background: var(--ink); }
+.subhead {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: .3rem 1rem;
+  border-bottom: 1px solid var(--ink); padding: .4rem 0;
+  font: 400 .72rem/1.3 var(--mono); color: var(--ink-2);
+}
+
+/* ---------- title block ---------- */
+.title {
+  display: grid; grid-template-columns: 1fr auto; gap: 2rem 3rem; align-items: end;
+  padding: clamp(2rem, 6vw, 4.5rem) 0 2.25rem;
+}
+h1 {
+  margin: 0;
+  font: 700 clamp(3.4rem, 10.5vw, 8.4rem)/.86 var(--display);
+  letter-spacing: -.012em;
+}
+.ar {
+  display: block; width: fit-content; margin-top: .9rem;
+  font: 500 clamp(1.35rem, 3vw, 2rem)/1.2 var(--arabic); color: var(--ink-2);
+}
+.lede-2 { max-width: 36rem; margin: 1rem 0 0; color: var(--ink-2); font-size: clamp(.98rem, 1.3vw, 1.06rem); line-height: 1.55; }
+.lede { max-width: 36rem; margin: 1.6rem 0 0; font-size: clamp(1.08rem, 1.6vw, 1.25rem); line-height: 1.5; }
+
+.portrait { margin: 0; width: clamp(150px, 22vw, 230px); }
+.crop { position: relative; padding: 12px; }
+.crop::before, .crop::after, .crop i::before, .crop i::after {
+  content: ""; position: absolute; width: 14px; height: 14px; border: 0 solid var(--ink);
+}
+.crop::before { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; }
+.crop::after { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; }
+.crop i::before { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.crop i::after { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+.crop img { display: block; width: 100%; height: auto; }
+/* all photos: grey and faded until hovered (or, on touch screens, scrolled to the middle) */
+figure img { filter: grayscale(1) contrast(1.05); opacity: .7; transition: filter .6s, opacity .6s; }
+figure:hover img, figure:focus-within img, figure.lit img { filter: none; opacity: 1; }
+figcaption { margin-top: .45rem; font: 400 .72rem/1.4 var(--mono); color: var(--ink-2); }
+figcaption b { color: var(--ink); font-weight: 500; }
+
+/* key specs */
+.specs {
+  display: grid; grid-template-columns: repeat(4, minmax(max-content, 1fr));
+  border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink);
+}
+.specs div { padding: .8rem 1rem .9rem 0; }
+.specs div + div { padding-left: 1rem; border-left: 1px solid var(--hair); }
+.specs dt { font: 500 .68rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); }
+.specs dd { white-space: nowrap; margin: .3rem 0 0; font: 600 clamp(1.15rem, 2.2vw, 1.55rem)/1.15 var(--display); }
+
+/* ---------- sections ---------- */
+section { margin-top: clamp(2.5rem, 6vw, 4rem); }
+h2 {
+  display: flex; gap: .7rem; align-items: baseline;
+  margin: 0 0 1.1rem; padding-top: .55rem; border-top: 2px solid var(--ink);
+  font: 700 1.02rem/1.2 var(--display); text-transform: uppercase; letter-spacing: .09em;
+}
+h2 .n { font-family: var(--mono); font-weight: 500; color: var(--accent); letter-spacing: 0; }
+h3 { margin: 0; font: 600 1.18rem/1.2 var(--display); letter-spacing: .01em; }
+
+.cols3 { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 0 clamp(1.5rem, 3.5vw, 3rem); }
+.cols3 section { margin-top: clamp(2.5rem, 6vw, 4rem); }
+
+ul.ticks { list-style: none; margin: 0; padding: 0; }
+ul.ticks li { position: relative; padding: .28rem 0 .28rem 1.1rem; border-bottom: 1px dotted var(--hair); font-size: .95rem; line-height: 1.4; }
+ul.ticks li::before { content: ""; position: absolute; left: 0; top: .78em; width: 6px; height: 6px; background: var(--ink); }
+.prose p { margin: 0 0 1em; }
+.prose p:last-child { margin-bottom: 0; }
+
+
+/* ---------- block diagram ---------- */
+.stack { display: grid; grid-template-columns: minmax(154px, .85fr) minmax(0, 3.3fr) minmax(154px, .85fr); gap: 8px; }
+.layers { grid-column: 2; grid-row: 1; list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.layer {
+  display: grid; grid-template-columns: 2.2rem minmax(9.5rem, auto) 1fr; gap: .2rem .9rem; align-items: baseline;
+  padding: .72rem .95rem; border: 1px solid var(--ink); background: var(--paper);
+}
+.layer .ln { font: 500 .72rem/1 var(--mono); color: var(--accent); }
+.layer b { font: 600 1.12rem/1.2 var(--display); letter-spacing: .01em; }
+.layer .li { font: 400 .8rem/1.4 var(--mono); color: var(--ink-2); }
+.layer.base { background: var(--ink); color: var(--paper); }
+.layer.base .ln { color: #b43b0a; }
+:root[data-theme="light"] .layer.base .ln { color: #f07a45; }
+.layer.base .li { color: var(--paper); opacity: .75; }
+.rail {
+  grid-row: 1; display: flex; flex-direction: column; gap: .8rem; padding: .9rem .95rem;
+  border: 1px solid var(--ink);
+  background: repeating-linear-gradient(135deg, transparent 0 7px, var(--grid) 7px 8px), var(--paper);
+}
+.rail-l { grid-column: 1; } .rail-r { grid-column: 3; }
+.rail-t { font: 700 .9rem/1.2 var(--display); text-transform: uppercase; letter-spacing: .08em; }
+.rail ul { list-style: none; margin: 0; padding: 0; }
+.rail li { font: 400 .8rem/1.4 var(--mono); color: var(--ink-2); padding: .32rem 0; border-top: 1px dotted var(--hair); }
+.debug {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .2rem .9rem; align-items: baseline;
+  padding: .65rem .95rem; border: 1px dashed var(--ink);
+}
+.debug b { font: 700 .9rem/1.2 var(--display); text-transform: uppercase; letter-spacing: .08em; }
+.debug span { font: 400 .8rem/1.4 var(--mono); color: var(--ink-2); }
+.diagram { margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  html.js .diagram .layer, html.js .diagram .rail, html.js .diagram .debug { opacity: 0; transform: translateY(10px); transition: opacity .45s, transform .45s cubic-bezier(.2, .7, .1, 1); }
+  html.js .diagram.in .layer, html.js .diagram.in .rail, html.js .diagram.in .debug { opacity: 1; transform: none; }
+  .diagram .layer:nth-child(6) { transition-delay: 0s; }
+  .diagram .layer:nth-child(5) { transition-delay: .09s; }
+  .diagram .layer:nth-child(4) { transition-delay: .18s; }
+  .diagram .layer:nth-child(3) { transition-delay: .27s; }
+  .diagram .layer:nth-child(2) { transition-delay: .36s; }
+  .diagram .layer:nth-child(1) { transition-delay: .45s; }
+  .diagram .rail, .diagram .debug { transition-delay: .6s; }
+}
+
+/* ---------- tables ---------- */
+table { width: 100%; border-collapse: collapse; font-size: .94rem; }
+th { text-align: left; font: 500 .68rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); padding: 0 1rem .45rem 0; border-bottom: 1px solid var(--ink); }
+td { vertical-align: top; padding: .6rem 1rem .6rem 0; border-bottom: 1px solid var(--hair); line-height: 1.45; }
+td.p { font-family: var(--mono); font-size: .82rem; white-space: nowrap; color: var(--ink-2); padding-top: .72rem; }
+td.c { font-weight: 600; }
+td .sub { display: block; font-size: .84rem; color: var(--ink-2); font-weight: 400; }
+tr.now td.p { color: var(--accent); }
+tr.now td.p::before { content: "▶ "; font-size: .7em; }
+
+/* ---------- projects ---------- */
+.feature {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); align-items: center;
+  padding-bottom: 2rem; margin-bottom: 2rem; border-bottom: 1px solid var(--hair);
+}
+.feature.flip { grid-template-columns: minmax(0, 1fr) auto; }
+.feature figure { margin: 0; }
+.shots { width: clamp(280px, 44vw, 560px); }
+.shots img { border: 1px solid var(--hair); }
+.robot { width: clamp(200px, 26vw, 300px); }
+.feat-text h3 { font-size: clamp(1.5rem, 2.6vw, 2rem); }
+.feat-text .tag, .cell .tag { display: block; margin: .3rem 0 .6rem; font: 400 .7rem/1.3 var(--mono); color: var(--ink-2); text-transform: uppercase; letter-spacing: .05em; }
+.feat-text p { margin: 0; max-width: 34rem; }
+.mini { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 0; margin: 1.2rem 0 .2rem; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.mini div { padding: .55rem 1.2rem .6rem 0; }
+.mini div + div { padding-left: 1.2rem; border-left: 1px solid var(--hair); }
+.mini dt { font: 500 .64rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); }
+.mini dd { margin: .2rem 0 0; font: 600 1.15rem/1.1 var(--display); white-space: nowrap; }
+.go { display: inline-block; margin-top: .6rem; margin-right: 1rem; font: 500 .74rem/1.3 var(--mono); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.go:hover { text-decoration-color: var(--accent); }
+.go::after { content: " →"; display: inline-block; text-decoration: none; transition: transform .2s; }
+.go:hover::after { transform: translateX(3px); }
+.go:last-child { margin-right: 0; }
+.go.priv { color: var(--ink-2); font-weight: 400; text-decoration: none; }
+.go.priv::after { content: none; }
+.ar-inline { font-family: var(--arabic); font-weight: 500; color: var(--ink-2); margin-left: .4rem; }
+.cells { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--hair); border: 1px solid var(--hair); align-self: start; }
+.cell { position: relative; background: var(--paper); padding: 1rem 1.1rem 1.05rem; transition: background .2s; }
+.cell:hover { background: var(--paper-2); }
+.cell p { margin: 0; font-size: .92rem; line-height: 1.45; }
+
+/* ---------- conditions / environment ---------- */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(1.5rem, 4vw, 3.5rem); }
+.two td:first-child { width: 34%; font: 500 .8rem/1.4 var(--mono); color: var(--ink-2); padding-top: .7rem; }
+
+/* ---------- contact ---------- */
+.contact { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.contact a { display: block; color: var(--ink); padding: 1rem 1rem 1.1rem 0; text-decoration: none; }
+.contact a + a { padding-left: 1rem; border-left: 1px solid var(--hair); }
+.contact span { display: flex; justify-content: space-between; align-items: baseline; font: 500 .68rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); }
+.contact span::after { content: "↗"; color: var(--accent); font-size: .85rem; transition: transform .2s; }
+.contact strong { display: block; margin-top: .3rem; font: 600 1.12rem/1.2 var(--display); overflow-wrap: anywhere; transition: color .15s; }
+.contact a:hover strong { color: var(--accent); }
+.contact a:hover span::after { transform: translate(2px, -2px); }
+
+
+footer {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1.5rem;
+  margin-top: 3.5rem; padding-top: .55rem; border-top: 3px solid var(--ink);
+  font: 400 .72rem/1.4 var(--mono); color: var(--ink-2);
+}
+footer q { font-style: italic; }
+
+/* ---------- load-in ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .rise { opacity: 0; transform: translateY(14px); animation: rise .8s cubic-bezier(.2, .7, .1, 1) forwards; }
+  .d1 { animation-delay: .05s; } .d2 { animation-delay: .18s; } .d3 { animation-delay: .3s; } .d4 { animation-delay: .42s; } .d5 { animation-delay: .55s; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1000px) {
+  .mini { grid-template-columns: repeat(2, minmax(0, auto)); }
+  .mini div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .mini div:nth-child(n+3) { border-top: 1px solid var(--hair); }
+}
+@media (max-width: 900px) {
+  .cols3 { grid-template-columns: 1fr 1fr; }
+  .cols3 section:last-child { grid-column: 1 / -1; }
+  .two { grid-template-columns: 1fr; }
+  .cells { grid-template-columns: 1fr 1fr; }
+  .specs, .contact { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .specs dd { white-space: normal; }
+  .specs div:nth-child(3), .contact a:nth-child(3) { padding-left: 0; border-left: 0; }
+  .specs div:nth-child(n+3), .contact a:nth-child(n+3) { border-top: 1px solid var(--hair); }
+}
+@media (max-width: 900px) and (min-width: 601px) {
+  .cells .cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .stack { grid-template-columns: 1fr; }
+  .layers, .rail-l, .rail-r { grid-column: 1; grid-row: auto; }
+  .rail-l { order: -1; }
+  .rail ul { display: flex; flex-wrap: wrap; gap: 0 .9rem; }
+  .rail li { border-top: 0; padding: .1rem 0; }
+  .layer { grid-template-columns: 2rem 1fr; }
+  .layer .li { grid-column: 2; }
+}
+@media (max-width: 600px) {
+  .title { grid-template-columns: 1fr; }
+  .portrait { order: -1; width: 150px; }
+  .cols3, .cells { grid-template-columns: 1fr; }
+  .feature, .feature.flip { grid-template-columns: 1fr; }
+  .feature.flip figure { order: -1; }
+  .shots { width: 100%; }
+  .mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mini dd { white-space: normal; }
+  .hist thead { display: none; }
+  .hist tr { display: grid; grid-template-columns: auto 1fr; column-gap: .75rem; padding: .65rem 0; border-bottom: 1px solid var(--hair); }
+  .hist td { border: 0; padding: .1rem 0; }
+  .hist td.p { grid-column: 1; grid-row: 1; }
+  .hist td.loc { grid-column: 2; grid-row: 1; justify-self: end; font: 400 .78rem/1.4 var(--mono); color: var(--ink-2); }
+  .hist td.c, .hist td:last-child { grid-column: 1 / -1; }
+}
+
+@media print {
+  @page { margin: 12mm 13mm; }
+  :root, :root[data-theme="light"] {
+    color-scheme: light;
+    --paper: #ffffff;
+    --paper-2: #f4f4f2;
+    --ink: #111111;
+    --ink-2: #4a4a4a;
+    --hair: #c8c8c4;
+    --grid: transparent;
+    --accent: #9a3412;
+  }
+  body {
+    background: #fff !important;
+    background-image: none !important;
+    color: var(--ink) !important;
+    font-size: 9.5pt;
+    line-height: 1.42;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .sheet { max-width: none; padding: 0; }
+  .mode, .screen-only { display: none !important; }
+  .rise, .diagram .layer, .diagram .rail, .diagram .debug { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }
+  figure img { filter: none !important; opacity: 1 !important; }
+  a { color: inherit; text-decoration: none; }
+  .contact span::after { content: none; }
+  .title { grid-template-columns: 1fr auto !important; padding: 1.1rem 0 1rem; gap: 1.25rem; }
+  h1 { font-size: 3.4rem; }
+  .ar { font-size: 1.25rem; margin-top: .35rem; }
+  .lede { font-size: 1rem; margin-top: .75rem; }
+  .lede-2 { font-size: .92rem; margin-top: .5rem; }
+  .portrait { order: 0 !important; width: 120px !important; }
+  .specs { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  .specs div { padding: .45rem .6rem .5rem 0 !important; border-top: 0 !important; }
+  .specs div + div { padding-left: .6rem !important; border-left: 1px solid var(--hair) !important; }
+  .specs dd { font-size: 1.05rem; white-space: normal; }
+  section { margin-top: 1.35rem; break-inside: auto; }
+  .cols3 { grid-template-columns: 1fr 1fr 1.25fr !important; gap: 0 1.25rem; }
+  .cols3 section { margin-top: 1.35rem; }
+  .cols3 section:last-child { grid-column: auto !important; }
+  h2 { margin-bottom: .65rem; break-after: avoid; page-break-after: avoid; }
+  h3 { break-after: avoid; page-break-after: avoid; }
+  ul.ticks li { font-size: .86rem; padding: .2rem 0 .2rem .9rem; }
+  ul.ticks li::before { width: 0; height: 0; border: 2.5px solid var(--ink); background: none; top: .68em; }
+  .stack { grid-template-columns: minmax(128px, .95fr) minmax(0, 3fr) minmax(136px, 1fr) !important; gap: 6px; }
+  .rail { grid-row: 1 !important; padding: .55rem .65rem; gap: .45rem; background: var(--paper) !important; }
+  .rail-l { grid-column: 1 !important; order: 0 !important; }
+  .rail-r { grid-column: 3 !important; }
+  .rail ul { display: block !important; }
+  .rail-t { font-size: .76rem; }
+  .rail li { font-size: .72rem; padding: .2rem 0 !important; border-top: 1px dotted var(--hair) !important; }
+  .layers { grid-column: 2 !important; grid-row: 1 !important; gap: 5px; }
+  .layer { padding: .42rem .65rem; grid-template-columns: 1.8rem minmax(7.6rem, auto) 1fr !important; gap: .15rem .55rem; }
+  .layer b { font-size: .95rem; }
+  .layer .li { grid-column: auto !important; font-size: .72rem; }
+  .layer.base { background: var(--paper-2) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important; }
+  .layer.base .ln { color: var(--accent) !important; }
+  .layer.base .li { color: var(--ink-2) !important; opacity: 1 !important; }
+  .debug { padding: .42rem .65rem; }
+  table { font-size: .86rem; }
+  .hist thead { display: table-header-group !important; }
+  .hist tr { display: table-row !important; padding: 0 !important; border-bottom: 0 !important; }
+  .hist td { border-bottom: 1px solid var(--hair) !important; padding: .38rem .65rem .38rem 0 !important; }
+  .hist td.p { font-size: .75rem; padding-top: .44rem !important; }
+  .hist td.loc { display: table-cell !important; font: inherit; color: inherit; }
+  .feature { grid-template-columns: auto minmax(0, 1fr) !important; padding-bottom: 1rem; margin-bottom: 1rem; gap: 1rem 1.4rem; }
+  .feature.flip { grid-template-columns: minmax(0, 1fr) auto !important; }
+  .feature.flip figure { order: 0 !important; }
+  .shots { width: 280px !important; }
+  .robot { width: 165px !important; }
+  .feat-text h3 { font-size: 1.25rem; }
+  .mini { margin: .65rem 0 .15rem; grid-template-columns: repeat(4, auto) !important; }
+  .mini div { padding: .35rem .65rem .4rem 0 !important; border-top: 0 !important; }
+  .mini div + div { padding-left: .65rem !important; border-left: 1px solid var(--hair) !important; }
+  .mini dd { font-size: .95rem; }
+  .cells { grid-template-columns: repeat(3, 1fr) !important; }
+  .cells .cell:last-child:nth-child(odd) { grid-column: auto !important; }
+  .cell { padding: .6rem .7rem .65rem; }
+  .cell p { font-size: .82rem; }
+  .two { grid-template-columns: 1fr 1fr !important; gap: 0 1.4rem; }
+  .contact { grid-template-columns: repeat(4, 1fr) !important; }
+  .contact a { padding: .6rem .6rem .65rem 0 !important; border-top: 0 !important; }
+  .contact a + a { padding-left: .6rem !important; border-left: 1px solid var(--hair) !important; }
+  .contact strong { font-size: .95rem; }
+  footer { margin-top: 1.4rem; }
+  .diagram, .cols3, .feature, .cell, .hist tr, .contact, .specs, .two section { break-inside: avoid; page-break-inside: avoid; }
+}
+</style>
 </head>
 <body>
+<div class="sheet">
 
-	<div class="header_div">
-		<h1>Shatrix on Github</h1>
-	</div>
-	<div class="main_div">
-		<h2>Sherif Mousa</h2>
-		<p>I live in the Matrix...</p>
-	</div>
-	<div class="footer_div">
-		Copyright © Shatrix
-	</div>
+  <header class="doc-head rise d1">
+    <span class="brand">SHATRIX</span>
+    <span>Systems engineer · Silicon to screen</span>
+    <span class="meta">Rev 2026.12<button class="mode" type="button" aria-label="Switch colour theme"><span data-m="light">Light</span><span data-m="dark">Dark</span></button></span>
+  </header>
+  <div class="subhead rise d1">
+    <span>Stuttgart, Germany</span>
+    <span>Embedded Linux · QNX · Android · AI · Infrastructure</span>
+  </div>
 
+  <main>
+  <div class="title">
+    <div>
+      <h1 class="rise d2">Sherif <br>Mousa</h1>
+      <span class="ar rise d3" lang="ar" dir="rtl">شريف موسى</span>
+      <p class="lede rise d4">
+        I like whole systems more than parts. <span data-years-word>Sixteen</span> years in, I can follow a problem
+        from a pin on the board to a pixel on the screen, and I'd rather fix it than
+        describe it.
+      </p>
+      <p class="lede-2 rise d5">
+        Most of it I learned hands-on: at work, and at home on my own servers,
+        local models and robots.
+      </p>
+    </div>
+    <figure class="portrait rise d3">
+      <div class="crop"><i></i><img src="assets/sherif.jpg" width="400" height="400" alt="Portrait of Sherif Mousa"></div>
+      <figcaption><b>Fig. 1.</b> Shatrix, front view.</figcaption>
+    </figure>
+  </div>
+
+  <dl class="specs rise d5">
+    <div><dt>Experience</dt><dd><span class="accent"><span data-years>16</span>+</span> years, since 2010</dd></div>
+    <div><dt>Platforms</dt><dd>Linux · QNX · Android</dd></div>
+    <div><dt>Focus</dt><dd>Whole-system integration</dd></div>
+    <div><dt>Languages</dt><dd>Arabic · English</dd></div>
+  </dl>
+
+  <section class="block">
+    <h2><span class="n">1</span> Functional block diagram</h2>
+    <figure class="diagram" id="diagram">
+      <div class="stack">
+        <div class="rail rail-l">
+          <span class="rail-t">Build &amp; integration</span>
+          <ul><li>Yocto</li><li>AOSP</li><li>Buildroot</li><li>Full system images</li><li>SDKs and toolchains</li><li>CI/CD</li></ul>
+        </div>
+        <ol class="layers">
+          <li class="layer"><span class="ln">L6</span><b>Apps &amp; UX</b><span class="li">Android apps · Qt/QML · Kotlin · Compose</span></li>
+          <li class="layer"><span class="ln">L5</span><b>Userland</b><span class="li">services · systemd · sandboxing · middleware</span></li>
+          <li class="layer"><span class="ln">L4</span><b>Operating systems</b><span class="li">Linux · QNX · Android · hypervisors</span></li>
+          <li class="layer"><span class="ln">L3</span><b>Kernel &amp; drivers</b><span class="li">Linux kernel · drivers · CAN</span></li>
+          <li class="layer"><span class="ln">L2</span><b>Boot &amp; security</b><span class="li">U-Boot · secure boot chain · TrustZone · boot time</span></li>
+          <li class="layer base"><span class="ln">L1</span><b>Hardware</b><span class="li">board bring-up · BSPs · automotive SoCs · Raspberry Pi</span></li>
+        </ol>
+        <div class="rail rail-r">
+          <span class="rail-t">AI &amp; infrastructure</span>
+          <ul><li>GPU inference</li><li>Edge AI</li><li>AI agents</li><li>Servers</li><li>Networking</li><li><a href="homelab/">Proxmox · ZFS</a></li></ul>
+        </div>
+        <div class="debug"><b>Debug</b><span>at every layer: JTAG · serial console · logs · traces</span></div>
+      </div>
+      <figcaption><b>Fig. 2.</b> Functional block diagram. Every block is one I have worked in.</figcaption>
+    </figure>
+  </section>
+
+  <div class="cols3">
+    <section>
+      <h2><span class="n">2</span> Features</h2>
+      <ul class="ticks">
+        <li>Board bring-up, BSPs and drivers</li>
+        <li>U-Boot, Linux kernel, systemd, CAN</li>
+        <li>Secure boot chains, TrustZone, sandboxing</li>
+        <li>Boot-time optimisation</li>
+        <li>Linux, QNX, Android and hypervisors on one SoC</li>
+        <li>Yocto, AOSP and Buildroot</li>
+        <li>Full system builds, CI/CD, Docker, Artifactory</li>
+        <li>JTAG and OpenOCD when it won't boot</li>
+        <li>Local LLM inference and AI agents</li>
+        <li>Servers, networking, Proxmox, ZFS</li>
+        <li>C, C++, Python, Bash, Kotlin, Java, JavaScript, Qt/QML</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">3</span> Applications</h2>
+      <ul class="ticks">
+        <li>Automotive infotainment platforms</li>
+        <li>Embedded Android and Android apps</li>
+        <li>Full system builds and BSP delivery across companies</li>
+        <li>Developer tooling that hides the complexity from other teams</li>
+        <li>Reviving bricked targets and broken build servers</li>
+        <li>Local AI for coding and agentic work, on whatever hardware is at hand</li>
+        <li>Photorealistic image generation on a single GPU</li>
+        <li>An edge AI robot on Raspberry Pi</li>
+        <li><a href="homelab/">A self-hosted home lab for AI, media and automation</a></li>
+        <li>3D modelling and printing for my own builds</li>
+        <li>Teaching embedded Linux</li>
+      </ul>
+    </section>
+
+    <section class="prose">
+      <h2><span class="n">4</span> Description</h2>
+      <p>
+        I started with embedded Linux in 2010, in Egypt, and have moved up and down the
+        stack ever since. Today I'm at Harman in Böblingen, where QNX, Android and
+        automotive hardware meet for Mercedes-Benz. I own a good part of how the whole
+        system gets built and delivered, and I write the tooling that lets other
+        engineers follow one standard workflow without fighting what's underneath.
+        Most days I'm the link between kernel, hypervisor, integration and CI/CD
+        teams, and between Mercedes-Benz, Harman and silicon partners.
+      </p>
+      <p>
+        Outside work I publish as <b>Shatrix</b> (Sherif × The Matrix). I run my own
+        models on my own hardware for coding agents and photorealistic images, and
+        keep an always-on agent team busy with everything else. I also ship Android
+        apps, build robots, write my own tooling rather than buy it, and automate my
+        own life as readily as my work.
+      </p>
+    </section>
+  </div>
+
+  <section>
+    <h2><span class="n">5</span> Revision history</h2>
+    <table class="hist">
+      <thead><tr><th>Period</th><th>Company</th><th class="loc">Location</th><th>Work</th></tr></thead>
+      <tbody>
+        <tr class="now"><td class="p">2023 – now</td><td class="c">Harman Automotive Systems</td><td class="loc">Böblingen</td><td>QNX and Android integration for Mercedes-Benz; full system builds, layered BSP delivery and their architecture docs; developer tooling and Docker build environments; keeping the build stable through releases.</td></tr>
+        <tr><td class="p">2022 – 2023</td><td class="c">Robert Bosch Car Multimedia</td><td class="loc">Stuttgart</td><td>QNX, Linux and Yocto integration and build support on an automotive platform project.</td></tr>
+        <tr><td class="p">2017 – 2022</td><td class="c">Harman Automotive Systems</td><td class="loc">Böblingen</td><td>The Yocto platform and toolchain for Mercedes-Benz infotainment: target images, cross SDKs, application sandboxing, an automated integration pipeline.</td></tr>
+        <tr><td class="p">2016</td><td class="c">Robert Bosch Car Multimedia<span class="sub">via T&amp;S, contract</span></td><td class="loc">Hildesheim</td><td>The base Bosch Linux platform for head units: Yocto integration, build support, validation.</td></tr>
+        <tr><td class="p">2014 – 2016</td><td class="c">Valeo</td><td class="loc">Cairo</td><td>Brought up NXP and TI infotainment boards, introduced Yocto from scratch, secure boot end to end, boot-time optimisation, AUTOSAR next to Linux on a hypervisor, Qt infotainment apps, and training for other teams.</td></tr>
+        <tr><td class="p">2013 – 2016</td><td class="c">ITI</td><td class="loc">Cairo</td><td>Taught "Building Embedded Linux Systems" part-time, from Linux basics to Yocto.</td></tr>
+        <tr><td class="p">2013 – 2014</td><td class="c">IBM Egypt</td><td class="loc">Cairo</td><td>Android apps in Java and C.</td></tr>
+        <tr><td class="p">2012 – 2013</td><td class="c">ITI</td><td class="loc">Cairo</td><td>Diploma, Mobile Applications Developer. Nine-month program; MANARA v2, the navigator again on embedded Android.</td></tr>
+        <tr><td class="p">2010 – 2012</td><td class="c">PEP Arab</td><td class="loc">Mansoura</td><td>My first embedded Linux system, in two stints.</td></tr>
+        <tr><td class="p">2004 – 2010</td><td class="c">Menoufia University</td><td class="loc">Egypt</td><td>B.Sc. Computer Science and Engineering. Graduation project: MANARA, a car GPS navigator on embedded Linux with a Qt UI.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="n">6</span> Application examples</h2>
+
+    <div class="feature">
+      <figure class="robot">
+        <div class="crop"><i></i><img src="assets/robot.jpg" width="1000" height="1169" loading="lazy" alt="A small robot with a 3D-printed dark blue enclosure, a touchscreen reading 'SHATRIX AI Robot Ready', two ultrasonic sensors and yellow mecanum wheels"></div>
+        <figcaption><b>Fig. 3.</b> Enclosure designed in OpenSCAD and 3D-printed at home.</figcaption>
+      </figure>
+      <div class="feat-text">
+        <h3>Raspberry Pi 5 AI robot</h3>
+        <span class="tag">Raspberry Pi 5 · Python · QML · OpenSCAD</span>
+        <p>Say "Hey Jarvis" and it listens, answers, describes what its camera sees, and drives. Say "explore" and it roams on its own, steering around obstacles until you say "stop".</p>
+        <dl class="mini">
+          <div><dt>Voice</dt><dd>VOSK · Piper</dd></div>
+          <div><dt>Vision</dt><dd>Moondream · Qwen-VL</dd></div>
+          <div><dt>Drive</dt><dd>4 × mecanum</dd></div>
+          <div><dt>Sensors</dt><dd>2 × ultrasonic</dd></div>
+        </dl>
+        <a class="go" href="https://github.com/shatrix/rpi5-rpios-ai-robot">rpi5-rpios-ai-robot</a>
+      </div>
+    </div>
+
+    <div class="feature flip">
+      <div class="feat-text">
+        <h3>Lamha <span class="ar-inline" lang="ar" dir="rtl">لمحة</span></h3>
+        <span class="tag">Android · Kotlin · Google Play</span>
+        <p>An Arabic news reader. Every source is scored for credibility and every feed is validated before it gets in. You pick the sources; the app collects them into one stream with a breaking-news ticker.</p>
+        <dl class="mini">
+          <div><dt>Sources</dt><dd>70+</dd></div>
+          <div><dt>Sections</dt><dd>6</dd></div>
+          <div><dt>Ads</dt><dd>0</dd></div>
+          <div><dt>Accounts</dt><dd>none</dd></div>
+        </dl>
+        <a class="go" href="https://play.google.com/store/apps/details?id=com.shatrix.lam7a">Google Play</a>
+      </div>
+      <figure class="shots">
+        <div class="crop"><i></i>
+          <img src="assets/lamha.webp" width="1080" height="567" loading="lazy" alt="Lamha promo: the app in dark and light mode next to the wordmark and the line 'All Arabic news in one place. Free, no ads, no sign-up'">
+        </div>
+        <figcaption><b>Fig. 4.</b> Lamha, dark and light. "All Arabic news in one place."</figcaption>
+      </figure>
+    </div>
+
+    <div class="feature">
+      <figure class="shots">
+        <div class="crop"><i></i>
+          <a href="homelab/"><img src="assets/homelab.webp" width="1120" height="430" loading="lazy" alt="Diagram of the AI server: language, image and video, speech and private cloud services on an Ubuntu VM, on an RTX 3090 passed through with VFIO"></a>
+        </div>
+        <figcaption><b>Fig. 5.</b> The AI server, one guest of the home lab.</figcaption>
+      </figure>
+      <div class="feat-text">
+        <h3>Home lab</h3>
+        <span class="tag">Proxmox VE · ZFS · GPU passthrough</span>
+        <p>One Ryzen tower hosting everything at home: two ZFS mirrors, an RTX 3090 passed through to a local AI server, home automation, media, a private cloud and my agent team, with remote access over a mesh VPN and backups on a schedule.</p>
+        <dl class="mini">
+          <div><dt>Guests</dt><dd>6 VMs · 4 LXCs</dd></div>
+          <div><dt>Containers</dt><dd>36</dd></div>
+          <div><dt>Storage</dt><dd>11 TB raw</dd></div>
+          <div><dt>GPU</dt><dd>24 GB</dd></div>
+        </dl>
+        <a class="go" href="homelab/">Application note AN-01</a>
+      </div>
+    </div>
+
+    <div class="cells">
+      <div class="cell">
+        <h3>SHATROX</h3>
+        <span class="tag">Yocto · Poky · BitBake</span>
+        <p>My own Poky-based Linux distribution. It started as a base for my IoT boards and now builds for Raspberry Pi boards, and for x86-64 as a bootable Linux business card.</p>
+        <a class="go" href="https://github.com/shatrix/rpi_yocto_shatrix">rpi_yocto_shatrix</a>
+        <a class="go" href="https://github.com/shatrix/shatrix-businesscard">shatrix-businesscard</a>
+      </div>
+      <div class="cell">
+        <h3>Local AI inference</h3>
+        <span class="tag">llama.cpp · CUDA · Vulkan · GGUF</span>
+        <p>Local models for coding and agentic work on whatever hardware is at hand: an RTX 3090 server, a laptop's Radeon iGPU, a mixed AMD and NVIDIA test box. Vision-capable models, with quants, KV cache and MTP speculative decoding tuned per machine; about 120 tokens/s from a 35B MoE on one 3090. The 3090 lives in the <a href="homelab/">home lab</a>.</p>
+        <span class="go priv">private repository</span>
+      </div>
+      <div class="cell">
+        <h3>Hermes agents</h3>
+        <span class="tag">Hermes Agent · A2A · systemd</span>
+        <p>My always-on agent setup, on a hosted model with my local ones alongside. One agent I reach from Telegram, desktop or the terminal; a coding team with a lead, builders, reviewers and a tester; an A2A bridge to other agents; scheduled jobs; a live 3D view of every model call; daily versioned backups.</p>
+        <span class="go priv">private organisation</span>
+      </div>
+      <div class="cell">
+        <h3>Image generation</h3>
+        <span class="tag">FLUX.2 · Qwen-Image · 4-bit · RTX 3090</span>
+        <p>Photorealistic images of natural scenes and people, generated locally in 4-bit on one 24 GB card. An agent on top plans each shot like a travel photographer, writes the prompt, and has a critic model reject anything that looks staged or synthetic.</p>
+        <span class="go priv">private repository</span>
+      </div>
+      <div class="cell">
+        <h3>Sanafeen blood bank</h3>
+        <span class="tag">Android · Kotlin · Compose · Firebase</span>
+        <p>Built for a volunteer blood-donation campaign: blood stock across several banks, incoming donations, dispense invoices for hospitals and PDF reports. Admin, editor and viewer roles; works offline.</p>
+        <span class="go priv">private repository</span>
+      </div>
+      <div class="cell">
+        <h3>Vistelier</h3>
+        <span class="tag">Agent skill · Apache-2.0</span>
+        <p>A design studio inside your AI coding agent. Logo, colours, brand guidelines and launch images as real files, offline.</p>
+        <a class="go" href="https://github.com/shatrix/vistelier">vistelier</a>
+      </div>
+      <div class="cell">
+        <h3>ArtCraft agent kit</h3>
+        <span class="tag">Agent skill · Apache-2.0</span>
+        <p>Lets coding agents drive the ArtCraft apps from the command line: pick the right app, script the build, check the result.</p>
+        <a class="go" href="https://github.com/shatrix/artcraft-agent-kit">artcraft-agent-kit</a>
+      </div>
+      <div class="cell">
+        <h3>RAG workflow</h3>
+        <span class="tag">Python · ChromaDB · Streamlit</span>
+        <p>Self-hosted retrieval and Q&amp;A over my own documents.</p>
+        <a class="go" href="https://github.com/shatrix/shatrix-rag-workflow">shatrix-rag-workflow</a>
+      </div>
+      <div class="cell">
+        <h3>Pixalize</h3>
+        <span class="tag">Android · Kotlin · MIT</span>
+        <p>A wallpaper app with free AI-generated images. Open source.</p>
+        <a class="go" href="https://github.com/shatrix/pixalize_android">pixalize_android</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="two">
+    <section>
+      <h2><span class="n">7</span> Recommended operating conditions</h2>
+      <table>
+        <tbody>
+          <tr><td>Communication</td><td>Straight to the point, backed by logs or numbers.</td></tr>
+          <tr><td>If I'm wrong</td><td>Say so plainly. I'll do the same for you.</td></tr>
+          <tr><td>Decisions</td><td>Put the trade-offs on the table, then make a call.</td></tr>
+          <tr><td>Output</td><td>A small working prototype beats a long design doc.</td></tr>
+          <tr><td>Scope</td><td>Any layer. A bricked target and a broken build server get the same treatment: reproduce, measure, fix.</td></tr>
+          <tr><td>New ground</td><td>Short ramp-up. I learn a new field by building something in it.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2><span class="n">8</span> Environmental characteristics</h2>
+      <table>
+        <tbody>
+          <tr><td>Location</td><td>Stuttgart, Germany. Roots in Egypt.</td></tr>
+          <tr><td>Workshop</td><td>3D modelling and printing in OpenSCAD, custom enclosures, SBC tinkering, and putting Linux on laptops and tablets that weren't meant to run it.</td></tr>
+          <tr><td>Beyond work</td><td>Open-source tools, teaching embedded Linux, and volunteer software when a real problem shows up.</td></tr>
+          <tr><td>Balcony</td><td>A container garden.</td></tr>
+          <tr><td>Off the clock</td><td>Family man. Curious about anything that runs on a computer, and most things that don't.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <section>
+    <h2><span class="n">9</span> Contact</h2>
+    <nav class="contact" aria-label="Contact">
+      <a href="https://github.com/shatrix"><span>GitHub</span><strong>shatrix</strong></a>
+      <a href="https://www.linkedin.com/in/shatrix"><span>LinkedIn</span><strong>in/shatrix</strong></a>
+      <a href="https://www.xing.com/profile/Sherif_Elsayed032494"><span>XING</span><strong>Sherif Elsayed</strong></a>
+      <a href="mailto:sherif.e.mousa@gmail.com"><span>Email</span><strong>sherif.e.mousa<wbr>@gmail.com</strong></a>
+    </nav>
+  </section>
+  </main>
+
+  <footer>
+    <span>Rev 2026.12 · shatrix.github.io</span>
+    <span>Previous revision, in full: <q>I live in the Matrix...</q></span>
+    <span class="screen-only">Page 1 of 1</span>
+  </footer>
+</div>
+
+<script>
+  /* years since 2010, so the page never goes stale */
+  (function () {
+    var y = new Date().getFullYear() - 2010;
+    var w = ["Sixteen","Seventeen","Eighteen","Nineteen","Twenty","Twenty-one","Twenty-two","Twenty-three","Twenty-four","Twenty-five"][y - 16];
+    if (y < 16) return;
+    document.querySelectorAll("[data-years]").forEach(function (e) { e.textContent = y; });
+    document.querySelectorAll("[data-years-word]").forEach(function (e) { e.textContent = w || String(y); });
+  })();
+</script>
+<script>
+  (function () {
+    if (!window.matchMedia("(hover: none)").matches || !("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { e.target.classList.toggle("lit", e.isIntersecting); });
+    }, { rootMargin: "-35% 0px -35% 0px" });
+    document.querySelectorAll("figure").forEach(function (f) { if (f.querySelector("img")) io.observe(f); });
+  })();
+</script>
+<script>
+  (function () {
+    var d = document.getElementById("diagram");
+    function show() { d.classList.add("in"); }
+    function ready() { return d.getBoundingClientRect().top < window.innerHeight; }
+    if (!("IntersectionObserver" in window) || ready()) { show(); return; }
+    var io = new IntersectionObserver(function (es) {
+      if (es[0].isIntersecting || ready()) { show(); io.disconnect(); }
+    }, { threshold: 0.01 });
+    io.observe(d);
+    window.addEventListener("scroll", function onScroll() {
+      if (d.classList.contains("in") || ready()) { show(); io.disconnect(); window.removeEventListener("scroll", onScroll); }
+    }, { passive: true });
+  })();
+</script>
+<script>
+  (function () {
+    var root = document.documentElement, btn = document.querySelector(".mode");
+    function current() { return root.dataset.theme === "light" ? "light" : "dark"; }
+    function paint() {
+      var cur = current();
+      btn.querySelectorAll("span").forEach(function (s) { s.classList.toggle("on", s.dataset.m === cur); });
+      btn.setAttribute("aria-label", "Switch to " + (cur === "dark" ? "light" : "dark") + " theme");
+    }
+    btn.addEventListener("click", function () {
+      var next = current() === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("theme", next); } catch (e) {}
+      paint();
+    });
+    paint();
+  })();
+</script>
 </body>
 </html>

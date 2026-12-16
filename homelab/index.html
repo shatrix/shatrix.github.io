@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home lab · Shatrix</title>
+<meta name="description" content="Sherif Mousa's home lab: one Ryzen tower on Proxmox VE and ZFS, with an RTX 3090 passed through to a local AI server, home automation, media, a private cloud and always-on AI agents.">
+<link rel="canonical" href="https://shatrix.github.io/homelab/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Home lab · Shatrix">
+<meta property="og:description" content="One Ryzen tower that runs like a small datacenter: Proxmox, ZFS, GPU passthrough, local AI, home automation and a private cloud.">
+<meta property="og:url" content="https://shatrix.github.io/homelab/">
+<meta property="og:image" content="https://shatrix.github.io/assets/homelab.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark light">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3E.b%7Bfill:%2316150f%7D.p%7Bstroke:%2316150f%7D.a%7Bfill:%23c2410c%7D@media(prefers-color-scheme:dark)%7B.b%7Bfill:%23ece7dc%7D.p%7Bstroke:%23ece7dc%7D.a%7Bfill:%23f07a45%7D%7D%3C/style%3E%3Crect class='b' x='7' y='7' width='18' height='18'/%3E%3Cg class='p' stroke-width='2'%3E%3Cpath d='M11 2v5M16 2v5M21 2v5M11 25v5M16 25v5M21 25v5M2 11h5M2 16h5M2 21h5M25 11h5M25 16h5M25 21h5'/%3E%3C/g%3E%3Crect class='a' x='11' y='11' width='4' height='4'/%3E%3C/svg%3E">
+<!-- Bunny Fonts: a GDPR-friendly mirror of Google Fonts, no visitor logging -->
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link rel="stylesheet" href="https://fonts.bunny.net/css?family=archivo:400,400i,600|archivo-narrow:600,700|ibm-plex-mono:400,500|ibm-plex-sans-arabic:500&display=swap">
+<style>
+:root {
+  /* dark is the default; light only when the visitor picks it (data-theme="light" on <html>) */
+  color-scheme: dark;
+  --paper: #0d0d0b;
+  --paper-2: #161512;
+  --ink: #ece7dc;
+  --ink-2: #a8a295;
+  --hair: #34322b;
+  --grid: rgba(236, 231, 220, .035);
+  --accent: #f07a45;
+  --display: "Archivo Narrow", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --body: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+  --arabic: "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif;
+  --pad: clamp(1.1rem, 4vw, 2.75rem);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --paper: #f4f1ea;
+  --paper-2: #ebe6da;
+  --ink: #16150f;
+  --ink-2: #57534a;
+  --hair: #d3ccbc;
+  --grid: rgba(22, 21, 15, .045);
+  --accent: #b43b0a;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font: 400 1rem/1.55 var(--body);
+  font-feature-settings: "kern", "liga";
+}
+a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 50%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 3px; transition: color .15s, text-decoration-color .15s; }
+a:hover { text-decoration-color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+::selection { background: var(--accent); color: var(--paper); }
+
+.sheet { max-width: 1140px; margin: 0 auto; padding: 0 var(--pad) 3rem; }
+.mono { font-family: var(--mono); }
+.accent { color: var(--accent); }
+
+/* ---------- document header ---------- */
+.doc-head {
+  display: flex; flex-wrap: wrap; gap: .35rem 1.5rem; align-items: baseline; justify-content: space-between;
+  padding: 1.1rem 0 .55rem;
+  border-bottom: 3px solid var(--ink);
+  font: 500 .74rem/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+}
+.doc-head .brand { font: 700 1.05rem/1 var(--display); letter-spacing: .18em; }
+.doc-head .meta { color: var(--ink-2); display: inline-flex; gap: .9rem; align-items: baseline; }
+.mode { font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--ink-2); background: none; border: 1px solid var(--hair); padding: .2rem .45rem; cursor: pointer; }
+.mode:hover { border-color: var(--ink); }
+.mode:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mode span { padding: 0 .15rem; }
+.mode .on { color: var(--paper); background: var(--ink); }
+.subhead {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: .3rem 1rem;
+  border-bottom: 1px solid var(--ink); padding: .4rem 0;
+  font: 400 .72rem/1.3 var(--mono); color: var(--ink-2);
+}
+
+/* ---------- title block ---------- */
+.title {
+  display: grid; grid-template-columns: 1fr auto; gap: 2rem 3rem; align-items: end;
+  padding: clamp(2rem, 6vw, 4.5rem) 0 2.25rem;
+}
+h1 {
+  margin: 0;
+  font: 700 clamp(3.4rem, 10.5vw, 8.4rem)/.86 var(--display);
+  letter-spacing: -.012em;
+}
+.ar {
+  display: block; width: fit-content; margin-top: .9rem;
+  font: 500 clamp(1.35rem, 3vw, 2rem)/1.2 var(--arabic); color: var(--ink-2);
+}
+.lede-2 { max-width: 36rem; margin: 1rem 0 0; color: var(--ink-2); font-size: clamp(.98rem, 1.3vw, 1.06rem); line-height: 1.55; }
+.lede { max-width: 36rem; margin: 1.6rem 0 0; font-size: clamp(1.08rem, 1.6vw, 1.25rem); line-height: 1.5; }
+
+.portrait { margin: 0; width: clamp(150px, 22vw, 230px); }
+.crop { position: relative; padding: 12px; }
+.crop::before, .crop::after, .crop i::before, .crop i::after {
+  content: ""; position: absolute; width: 14px; height: 14px; border: 0 solid var(--ink);
+}
+.crop::before { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; }
+.crop::after { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; }
+.crop i::before { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.crop i::after { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+.crop img { display: block; width: 100%; height: auto; }
+/* all photos: grey and faded until hovered (or, on touch screens, scrolled to the middle) */
+figure img { filter: grayscale(1) contrast(1.05); opacity: .7; transition: filter .6s, opacity .6s; }
+figure:hover img, figure:focus-within img, figure.lit img { filter: none; opacity: 1; }
+figcaption { margin-top: .45rem; font: 400 .72rem/1.4 var(--mono); color: var(--ink-2); }
+figcaption b { color: var(--ink); font-weight: 500; }
+
+/* key specs */
+.specs {
+  display: grid; grid-template-columns: repeat(4, minmax(max-content, 1fr));
+  border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink);
+}
+.specs div { padding: .8rem 1rem .9rem 0; }
+.specs div + div { padding-left: 1rem; border-left: 1px solid var(--hair); }
+.specs dt { font: 500 .68rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); }
+.specs dd { white-space: nowrap; margin: .3rem 0 0; font: 600 clamp(1.15rem, 2.2vw, 1.55rem)/1.15 var(--display); }
+
+/* ---------- sections ---------- */
+section { margin-top: clamp(2.5rem, 6vw, 4rem); }
+h2 {
+  display: flex; gap: .7rem; align-items: baseline;
+  margin: 0 0 1.1rem; padding-top: .55rem; border-top: 2px solid var(--ink);
+  font: 700 1.02rem/1.2 var(--display); text-transform: uppercase; letter-spacing: .09em;
+}
+h2 .n { font-family: var(--mono); font-weight: 500; color: var(--accent); letter-spacing: 0; }
+h3 { margin: 0; font: 600 1.18rem/1.2 var(--display); letter-spacing: .01em; }
+
+.cols3 { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 0 clamp(1.5rem, 3.5vw, 3rem); }
+.cols3 section { margin-top: clamp(2.5rem, 6vw, 4rem); }
+
+ul.ticks { list-style: none; margin: 0; padding: 0; }
+ul.ticks li { position: relative; padding: .28rem 0 .28rem 1.1rem; border-bottom: 1px dotted var(--hair); font-size: .95rem; line-height: 1.4; }
+ul.ticks li::before { content: ""; position: absolute; left: 0; top: .78em; width: 6px; height: 6px; background: var(--ink); }
+.prose p { margin: 0 0 1em; }
+.prose p:last-child { margin-bottom: 0; }
+
+
+/* ---------- block diagram ---------- */
+.stack { display: grid; grid-template-columns: minmax(140px, .85fr) minmax(0, 3.3fr) minmax(140px, .85fr); gap: 8px; }
+.layers { grid-column: 2; grid-row: 1; list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.layer {
+  display: grid; grid-template-columns: 2.2rem minmax(9.5rem, auto) 1fr; gap: .2rem .9rem; align-items: baseline;
+  padding: .72rem .95rem; border: 1px solid var(--ink); background: var(--paper);
+}
+.layer .ln { font: 500 .72rem/1 var(--mono); color: var(--accent); }
+.layer b { font: 600 1.12rem/1.2 var(--display); letter-spacing: .01em; }
+.layer .li { font: 400 .8rem/1.4 var(--mono); color: var(--ink-2); }
+.layer.base { background: var(--ink); color: var(--paper); }
+.layer.base .ln { color: #b43b0a; }
+:root[data-theme="light"] .layer.base .ln { color: #f07a45; }
+.layer.base .li { color: var(--paper); opacity: .75; }
+.rail {
+  grid-row: 1; display: flex; flex-direction: column; gap: .8rem; padding: .9rem .95rem;
+  border: 1px solid var(--ink);
+  background: repeating-linear-gradient(135deg, transparent 0 7px, var(--grid) 7px 8px), var(--paper);
+}
+.rail-l { grid-column: 1; } .rail-r { grid-column: 3; }
+.rail-t { font: 700 .9rem/1.2 var(--display); text-transform: uppercase; letter-spacing: .08em; }
+.rail ul { list-style: none; margin: 0; padding: 0; }
+.rail li { font: 400 .8rem/1.4 var(--mono); color: var(--ink-2); padding: .32rem 0; border-top: 1px dotted var(--hair); }
+.debug {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .2rem .9rem; align-items: baseline;
+  padding: .65rem .95rem; border: 1px dashed var(--ink);
+}
+.debug b { font: 700 .9rem/1.2 var(--display); text-transform: uppercase; letter-spacing: .08em; }
+.debug span { font: 400 .8rem/1.4 var(--mono); color: var(--ink-2); }
+.diagram { margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  html.js .diagram .layer, html.js .diagram .rail, html.js .diagram .debug { opacity: 0; transform: translateY(10px); transition: opacity .45s, transform .45s cubic-bezier(.2, .7, .1, 1); }
+  html.js .diagram.in .layer, html.js .diagram.in .rail, html.js .diagram.in .debug { opacity: 1; transform: none; }
+  .diagram .layer:nth-child(6) { transition-delay: 0s; }
+  .diagram .layer:nth-child(5) { transition-delay: .09s; }
+  .diagram .layer:nth-child(4) { transition-delay: .18s; }
+  .diagram .layer:nth-child(3) { transition-delay: .27s; }
+  .diagram .layer:nth-child(2) { transition-delay: .36s; }
+  .diagram .layer:nth-child(1) { transition-delay: .45s; }
+  .diagram .rail, .diagram .debug { transition-delay: .6s; }
+}
+
+/* ---------- tables ---------- */
+table { width: 100%; border-collapse: collapse; font-size: .94rem; }
+th { text-align: left; font: 500 .68rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); padding: 0 1rem .45rem 0; border-bottom: 1px solid var(--ink); }
+td { vertical-align: top; padding: .6rem 1rem .6rem 0; border-bottom: 1px solid var(--hair); line-height: 1.45; }
+td.p { font-family: var(--mono); font-size: .82rem; white-space: nowrap; color: var(--ink-2); padding-top: .72rem; }
+td.c { font-weight: 600; }
+td .sub { display: block; font-size: .84rem; color: var(--ink-2); font-weight: 400; }
+tr.now td.p { color: var(--accent); }
+tr.now td.p::before { content: "▶ "; font-size: .7em; }
+
+/* ---------- projects ---------- */
+.feature {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); align-items: center;
+  padding-bottom: 2rem; margin-bottom: 2rem; border-bottom: 1px solid var(--hair);
+}
+.feature.flip { grid-template-columns: minmax(0, 1fr) auto; }
+.feature figure { margin: 0; }
+.shots { width: clamp(280px, 44vw, 560px); }
+.shots img { border: 1px solid var(--hair); }
+.robot { width: clamp(200px, 26vw, 300px); }
+.feat-text h3 { font-size: clamp(1.5rem, 2.6vw, 2rem); }
+.feat-text .tag, .cell .tag { display: block; margin: .3rem 0 .6rem; font: 400 .7rem/1.3 var(--mono); color: var(--ink-2); text-transform: uppercase; letter-spacing: .05em; }
+.feat-text p { margin: 0; max-width: 34rem; }
+.mini { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 0; margin: 1.2rem 0 .2rem; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.mini div { padding: .55rem 1.2rem .6rem 0; }
+.mini div + div { padding-left: 1.2rem; border-left: 1px solid var(--hair); }
+.mini dt { font: 500 .64rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); }
+.mini dd { margin: .2rem 0 0; font: 600 1.15rem/1.1 var(--display); white-space: nowrap; }
+.go { display: inline-block; margin-top: .6rem; font: 500 .74rem/1.3 var(--mono); text-decoration: none; }
+.go::after { content: " →"; display: inline-block; transition: transform .2s; }
+.go:hover::after { transform: translateX(3px); }
+.go + .go { margin-left: 1rem; }
+.go.priv { color: var(--ink-2); font-weight: 400; }
+.go.priv::after { content: none; }
+.ar-inline { font-family: var(--arabic); font-weight: 500; color: var(--ink-2); margin-left: .4rem; }
+.cells { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--hair); border: 1px solid var(--hair); align-self: start; }
+.cell { position: relative; background: var(--paper); padding: 1rem 1.1rem 1.05rem; transition: background .2s; }
+.cell:hover { background: var(--paper-2); }
+.cell p { margin: 0; font-size: .92rem; line-height: 1.45; }
+
+/* ---------- conditions / environment ---------- */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(1.5rem, 4vw, 3.5rem); }
+.two td:first-child { width: 34%; font: 500 .8rem/1.4 var(--mono); color: var(--ink-2); padding-top: .7rem; }
+
+/* ---------- contact ---------- */
+.contact { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.contact a { display: block; padding: 1rem 1rem 1.1rem 0; text-decoration: none; }
+.contact a + a { padding-left: 1rem; border-left: 1px solid var(--hair); }
+.contact span { display: block; font: 500 .68rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); }
+.contact strong { display: block; margin-top: .3rem; font: 600 1.12rem/1.2 var(--display); overflow-wrap: anywhere; }
+.contact a:hover strong { color: var(--accent); }
+
+
+footer {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1.5rem;
+  margin-top: 3.5rem; padding-top: .55rem; border-top: 3px solid var(--ink);
+  font: 400 .72rem/1.4 var(--mono); color: var(--ink-2);
+}
+footer q { font-style: italic; }
+
+/* ---------- load-in ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .rise { opacity: 0; transform: translateY(14px); animation: rise .8s cubic-bezier(.2, .7, .1, 1) forwards; }
+  .d1 { animation-delay: .05s; } .d2 { animation-delay: .18s; } .d3 { animation-delay: .3s; } .d4 { animation-delay: .42s; } .d5 { animation-delay: .55s; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1000px) {
+  .mini { grid-template-columns: auto auto; }
+  .mini div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .mini div:nth-child(n+3) { border-top: 1px solid var(--hair); }
+}
+@media (max-width: 900px) {
+  .cols3 { grid-template-columns: 1fr 1fr; }
+  .cols3 section:last-child { grid-column: 1 / -1; }
+  .two { grid-template-columns: 1fr; }
+  .cells { grid-template-columns: 1fr 1fr; }
+  .specs:not(.six), .contact { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .specs:not(.six) div:nth-child(3), .contact a:nth-child(3) { padding-left: 0; border-left: 0; }
+  .specs:not(.six) div:nth-child(n+3), .contact a:nth-child(n+3) { border-top: 1px solid var(--hair); }
+}
+@media (max-width: 760px) {
+  .stack { grid-template-columns: 1fr; }
+  .layers, .rail-l, .rail-r { grid-column: 1; grid-row: auto; }
+  .rail-l { order: -1; }
+  .rail ul { display: flex; flex-wrap: wrap; gap: 0 .9rem; }
+  .rail li { border-top: 0; padding: .1rem 0; }
+  .layer { grid-template-columns: 2rem 1fr; }
+  .layer .li { grid-column: 2; }
+}
+@media (max-width: 600px) {
+  .title { grid-template-columns: 1fr; }
+  .portrait { order: -1; width: 150px; }
+  .cols3, .cells { grid-template-columns: 1fr; }
+  .feature, .feature.flip { grid-template-columns: 1fr; }
+  .feature.flip figure { order: -1; }
+  .shots { width: 100%; }
+  .hist thead { display: none; }
+  .hist tr { display: grid; grid-template-columns: 1fr; padding: .6rem 0; border-bottom: 1px solid var(--hair); }
+  .hist td { border: 0; padding: .1rem 0; }
+  .hist td.loc { display: none; }
+}
+
+/* ================= home lab page ================= */
+.doc-head .brand { color: var(--ink); text-decoration: none; }
+.doc-head .brand:hover { color: var(--accent); }
+.title.solo { grid-template-columns: 1fr; }
+
+.specs.six { grid-template-columns: repeat(6, minmax(max-content, 1fr)); }
+.specs .u { font: 500 .8rem/1 var(--mono); color: var(--ink-2); margin-left: .2rem; }
+
+/* topology */
+.topo { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1.3fr; align-items: stretch; }
+.node { border: 1px solid var(--ink); background: var(--paper); padding: .75rem .95rem .8rem; }
+.node .k, .aic .k { display: block; font: 500 .66rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); }
+.node b { display: block; margin-top: .25rem; font: 600 1.12rem/1.2 var(--display); }
+.node span:not(.k) { display: block; margin-top: .2rem; font: 400 .78rem/1.4 var(--mono); color: var(--ink-2); }
+.node.base { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.node.base span:not(.k), .node.base .k { color: var(--paper); opacity: .75; }
+.wire { align-self: center; padding: 0 .55rem; font: 500 .9rem/1 var(--mono); color: var(--accent); white-space: nowrap; }
+.hosts { display: grid; gap: 8px; }
+
+/* host stack */
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2rem clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+.kv td:first-child { width: 30%; font: 500 .8rem/1.4 var(--mono); color: var(--ink-2); padding-top: .7rem; }
+.plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.note { margin: .8rem 0 0; font: 400 .78rem/1.5 var(--mono); color: var(--ink-2); }
+
+/* AI server */
+.ai { border: 1px solid var(--ink); padding: 8px; display: grid; gap: 8px; }
+.ai-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.aic { border: 1px solid var(--hair); background: var(--paper); padding: .85rem .95rem .95rem; }
+.aic h3 { font-size: 1.08rem; margin-bottom: .55rem; }
+.aic dl { margin: 0; }
+.aic dt { margin-top: .6rem; font: 600 .95rem/1.25 var(--display); }
+.aic dt:first-child { margin-top: 0; }
+.aic dd { margin: .15rem 0 0; font: 400 .78rem/1.45 var(--mono); color: var(--ink-2); }
+.ai .layer { grid-template-columns: 2.2rem minmax(9.5rem, auto) 1fr; }
+
+.two.pools { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+/* guests */
+.cells.guests .cell.wide { grid-column: span 2; }
+.cell h3 { font-size: 1.12rem; }
+
+/* backups */
+.flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--hair); border: 1px solid var(--hair); }
+.flow div { background: var(--paper); padding: 1rem 1.1rem 1.05rem; }
+.flow .k { display: block; font: 500 .66rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--accent); }
+.flow b { display: block; margin-top: .3rem; font: 600 1.08rem/1.25 var(--display); }
+.flow p { margin: .35rem 0 0; font-size: .92rem; line-height: 1.45; }
+.flow p::before { content: "→ "; font-family: var(--mono); color: var(--ink-2); }
+
+@media (max-width: 1000px) {
+  .specs.six { grid-template-columns: repeat(3, minmax(max-content, 1fr)); }
+  .specs.six div:nth-child(4) { padding-left: 0; border-left: 0; }
+  .specs.six div:nth-child(n+4) { border-top: 1px solid var(--hair); }
+  .ai-cols { grid-template-columns: 1fr 1fr; }
+  .topo { grid-template-columns: 1fr; }
+  .wire { justify-self: start; padding: .3rem 0 .3rem 1rem; }
+  .wire::before { content: "▼"; }
+  .wire span { display: none; }
+}
+@media (max-width: 900px) {
+  .split, .two.pools { grid-template-columns: 1fr; }
+  .two.pools { row-gap: 1.75rem; }
+}
+@media (max-width: 600px) {
+  .specs.six { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .specs.six div:nth-child(4) { padding-left: 1rem; border-left: 1px solid var(--hair); }
+  .specs.six div:nth-child(3), .specs.six div:nth-child(5) { padding-left: 0; border-left: 0; }
+  .specs.six div:nth-child(n+3) { border-top: 1px solid var(--hair); }
+  .ai-cols, .flow { grid-template-columns: 1fr; }
+  .cells.guests .cell.wide { grid-column: auto; }
+  .ai .layer { grid-template-columns: 2rem 1fr; }
+  .ai .layer .li { grid-column: 2; }
+}
+
+@media print {
+  @page { margin: 12mm 13mm; }
+  :root, :root[data-theme="light"] {
+    color-scheme: light;
+    --paper: #ffffff;
+    --paper-2: #f4f4f2;
+    --ink: #111111;
+    --ink-2: #4a4a4a;
+    --hair: #c8c8c4;
+    --grid: transparent;
+    --accent: #9a3412;
+  }
+  body {
+    background: #fff !important;
+    background-image: none !important;
+    color: var(--ink) !important;
+    font-size: 9.5pt;
+    line-height: 1.42;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .sheet { max-width: none; padding: 0; }
+  .mode { display: none !important; }
+  .rise, .diagram .layer, .diagram .rail, .diagram .debug { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }
+  a { color: inherit; text-decoration: none; }
+  .title { padding: 1.1rem 0 1rem; }
+  h1 { font-size: 3.4rem; }
+  .lede { font-size: 1rem; margin-top: .75rem; }
+  .lede-2 { font-size: .92rem; margin-top: .5rem; }
+  .specs.six { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+  .specs.six div { padding: .45rem .5rem .5rem 0 !important; border-top: 0 !important; }
+  .specs.six div + div { padding-left: .5rem !important; border-left: 1px solid var(--hair) !important; }
+  .specs dd { font-size: 1.02rem; }
+  section { margin-top: 1.35rem; break-inside: auto; }
+  h2 { margin-bottom: .65rem; break-after: avoid; page-break-after: avoid; }
+  h3 { break-after: avoid; page-break-after: avoid; }
+  .topo { grid-template-columns: 1fr auto 1fr auto 1fr auto 1.25fr !important; }
+  .node { padding: .5rem .6rem .55rem; }
+  .node b { font-size: .95rem; }
+  .node span:not(.k) { font-size: .7rem; }
+  .wire { justify-self: center !important; padding: 0 .35rem !important; font-size: .75rem; }
+  .wire::before { content: none !important; }
+  .wire span { display: inline !important; }
+  .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) !important; gap: 1rem 1.5rem; }
+  .two.pools { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) !important; gap: 0 1.4rem; }
+  table { font-size: .85rem; }
+  td { padding: .36rem .6rem .36rem 0; }
+  .layer { padding: .45rem .65rem; grid-template-columns: 1.8rem minmax(7.2rem, auto) 1fr !important; gap: .15rem .55rem; }
+  .layer b { font-size: .95rem; }
+  .layer .li { grid-column: auto !important; font-size: .72rem; }
+  .layer.base, .node.base { background: var(--paper-2) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important; }
+  .layer.base .ln { color: var(--accent) !important; }
+  .layer.base .li, .node.base span:not(.k), .node.base .k { color: var(--ink-2) !important; opacity: 1 !important; }
+  .ai-cols { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px; }
+  .aic { padding: .55rem .65rem .6rem; }
+  .aic h3 { font-size: .95rem; margin-bottom: .4rem; }
+  .aic dt { font-size: .84rem; margin-top: .45rem; }
+  .aic dd { font-size: .7rem; }
+  .cells.guests { grid-template-columns: repeat(3, 1fr) !important; background: transparent !important; gap: 0; border: 0; border-top: 1px solid var(--hair); border-left: 1px solid var(--hair); }
+  .cells.guests .cell { border-right: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+  .cells.guests .cell.wide { grid-column: span 2 !important; }
+  .cell { padding: .6rem .7rem .65rem; }
+  .cell p { font-size: .82rem; }
+  .flow { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .flow div { padding: .65rem .75rem .7rem; }
+  .flow p { font-size: .82rem; }
+  footer { margin-top: 1.4rem; }
+  .diagram, .cell, .specs, .flow, .two.pools, .split { break-inside: avoid; page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header class="doc-head rise d1">
+    <a class="brand" href="../">SHATRIX</a>
+    <span>Application note AN-01 · Home lab</span>
+    <span class="meta">Rev 2026.12<button class="mode" type="button" aria-label="Switch colour theme"><span data-m="light">Light</span><span data-m="dark">Dark</span></button></span>
+  </header>
+  <div class="subhead rise d1">
+    <a href="../">← Back to the datasheet</a>
+    <span>State as of December 2026</span>
+  </div>
+
+  <main>
+  <div class="title solo">
+    <div>
+      <h1 class="rise d2">Home <br>lab</h1>
+      <p class="lede rise d3">
+        One Ryzen tower that runs like a small datacenter: home automation, media,
+        a private cloud, local AI and an always-on agent team. I built it and I run
+        it, from the hardware to the backups.
+      </p>
+      <p class="lede-2 rise d3">
+        It is also how I learn new ground: GPU passthrough, ZFS, single sign-on,
+        containers and speech models, all running for real.
+      </p>
+    </div>
+  </div>
+
+  <dl class="specs six rise d4">
+    <div><dt>Compute</dt><dd>16<span class="u">threads</span></dd></div>
+    <div><dt>Memory</dt><dd>64<span class="u">GB</span></dd></div>
+    <div><dt>GPU</dt><dd>24<span class="u">GB VRAM</span></dd></div>
+    <div><dt>Storage</dt><dd>11<span class="u">TB raw</span></dd></div>
+    <div><dt>Guests</dt><dd>6 + 4<span class="u">VM · LXC</span></dd></div>
+    <div><dt>Containers</dt><dd>36<span class="u">Docker</span></dd></div>
+  </dl>
+
+  <section>
+    <h2><span class="n">1</span> Topology</h2>
+    <figure class="diagram">
+      <div class="topo">
+        <div class="node"><span class="k">WAN</span><b>Internet</b><span>Tailscale mesh · one Cloudflare Tunnel</span></div>
+        <div class="wire"><span>──▶</span></div>
+        <div class="node"><span class="k">Edge</span><b>Home router</b><span>Gateway, firewall, smart-home hub</span></div>
+        <div class="wire"><span>──▶</span></div>
+        <div class="node"><span class="k">LAN · 2.5 GbE</span><b>One bridge</b><span>Every guest bridged, static addresses</span></div>
+        <div class="wire"><span>──▶</span></div>
+        <div class="hosts">
+          <div class="node base"><span class="k">Host</span><b>Proxmox VE</b><span>6 VMs · 4 containers</span></div>
+          <div class="node"><span class="k">Satellite</span><b>Raspberry Pi 4</b><span>LAN DNS · second exit node</span></div>
+        </div>
+      </div>
+      <figcaption><b>Fig. 1.</b> From the internet to the guests. Remote access comes in over the mesh VPN and one outbound tunnel.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span> Host</h2>
+    <div class="split">
+      <table class="kv">
+        <tbody>
+          <tr><td>Processor</td><td>AMD Ryzen 7 5700G, 8 cores / 16 threads, Radeon Vega iGPU</td></tr>
+          <tr><td>Memory</td><td>64 GB DDR4-3600, 4 × 16 GB</td></tr>
+          <tr><td>GPU</td><td>NVIDIA RTX 3090 Founders Edition, 24 GB</td></tr>
+          <tr><td>Board</td><td>ASUS TUF Gaming B550M-PLUS WIFI II</td></tr>
+          <tr><td>Disks</td><td>2 × 1 TB NVMe · 2 × 4 TB NAS HDD · 1 TB SATA SSD</td></tr>
+          <tr><td>Network</td><td>2.5 GbE onboard</td></tr>
+          <tr><td>Power</td><td>750 W, 80+ Gold</td></tr>
+          <tr><td>Case</td><td>Corsair 4000D Airflow, be quiet! tower cooler, 4 × Arctic P12</td></tr>
+        </tbody>
+      </table>
+      <figure class="diagram">
+        <ol class="plain">
+          <li class="layer"><span class="ln">L4</span><b>Guests</b><span class="li">KVM virtual machines · LXC containers · Docker inside</span></li>
+          <li class="layer"><span class="ln">L3</span><b>Hypervisor</b><span class="li">Proxmox VE · firewall · KSM · VFIO for the GPU</span></li>
+          <li class="layer"><span class="ln">L2</span><b>Storage</b><span class="li">ZFS · two mirrors · SSD read cache · monthly scrub</span></li>
+          <li class="layer base"><span class="ln">L1</span><b>Hardware</b><span class="li">Ryzen 7 5700G · 64 GB · RTX 3090 · 2.5 GbE</span></li>
+        </ol>
+        <figcaption><b>Fig. 2.</b> Host stack from hardware to guests. SMART monitoring and a scheduled security audit run on the host.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span> Storage</h2>
+    <div class="two pools">
+      <table>
+        <thead><tr><th>Pool</th><th>Disks</th><th>Holds</th></tr></thead>
+        <tbody>
+          <tr><td class="c">Fast</td><td>2 × 1 TB NVMe, mirror</td><td>The hypervisor, every VM disk, every container root, all AI models</td></tr>
+          <tr><td class="c">Vault</td><td>2 × 4 TB HDD, mirror, plus a 1 TB SSD read cache (L2ARC)</td><td>Media, photos, private cloud data and the backup datastore</td></tr>
+        </tbody>
+      </table>
+      <table>
+        <thead><tr><th>Guest</th><th>Reaches the vault by</th></tr></thead>
+        <tbody>
+          <tr><td class="c">Media streaming</td><td>SMB share</td></tr>
+          <tr><td class="c">Photos and cloud</td><td>VirtioFS, straight into the VM</td></tr>
+          <tr><td class="c">Backup server</td><td>Bind mount into the container</td></tr>
+          <tr><td class="c">Other machines on the LAN</td><td>SMB and NFS</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Compression on both pools. The ZFS RAM cache is capped so the guests keep their memory.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span> AI server</h2>
+    <figure class="diagram">
+      <div class="ai">
+        <div class="ai-cols">
+          <div class="aic">
+            <h3>Language</h3>
+            <dl>
+              <dt>llama.cpp server</dt><dd>Qwen4-35B-A3B and Qwen3.8-27B, both with vision, 128K context</dd>
+              <dt>Ollama</dt><dd>Small vision and embedding models</dd>
+              <dt>RAG</dt><dd>ChromaDB, an assistant and an admin app in Streamlit</dd>
+            </dl>
+          </div>
+          <div class="aic">
+            <h3>Image &amp; video</h3>
+            <dl>
+              <dt>FLUX.2 web UI</dt><dd>FLUX.2, Qwen-Image and MiniMax image models, 4-bit</dd>
+              <dt>ComfyUI · Forge</dt><dd>Node graphs and classic Stable Diffusion</dd>
+              <dt>Wan 2.2</dt><dd>Headless image-to-video pipeline</dd>
+            </dl>
+          </div>
+          <div class="aic">
+            <h3>Speech</h3>
+            <dl>
+              <dt>Speaches</dt><dd>OpenAI-compatible API: Kokoro for speech, faster-whisper large-v3 for transcription</dd>
+              <dt>Egyptian Arabic voice</dt><dd>A dedicated TTS model that leaves the GPU when idle</dd>
+            </dl>
+          </div>
+          <div class="aic">
+            <h3>Private cloud</h3>
+            <dl>
+              <dt>Immich</dt><dd>Photo library, face and search models on the GPU</dd>
+              <dt>Nextcloud</dt><dd>Files, office, calls, full-text search, whiteboard</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="layer"><span class="ln">VM</span><b>Ubuntu · CUDA · Docker</b><span class="li">6 vCPU · 16 GB · 500 GB on the fast pool</span></div>
+        <div class="layer base"><span class="ln">GPU</span><b>RTX 3090 · 24 GB</b><span class="li">Full PCIe passthrough with VFIO</span></div>
+      </div>
+      <figcaption><b>Fig. 3.</b> Shared RTX 3090 layout. Core services stay loaded; heavier models start on demand to share the 24 GB VRAM.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2><span class="n">5</span> Guests</h2>
+    <div class="cells guests">
+      <div class="cell"><h3>Agent server</h3><span class="tag">VM · 4 vCPU · 12 GB</span><p>My always-on agent team on a hosted model, with builder, reviewer and tester profiles. Voice through the AI server, its own dashboards, state backed up daily.</p></div>
+      <div class="cell"><h3>AI server</h3><span class="tag">VM · 6 vCPU · 16 GB · RTX 3090</span><p>Language, image, video and speech models, plus the photo library and the private cloud. See Fig. 3.</p></div>
+      <div class="cell"><h3>Home Assistant</h3><span class="tag">VM · 2 vCPU · 4 GB</span><p>About 486 devices and 16 automations, with a full backup off-site every day.</p></div>
+      <div class="cell"><h3>Apps</h3><span class="tag">VM · 6 vCPU · 12 GB</span><p>CasaOS and Docker: single sign-on with Authentik, a Pixelfed instance, Calibre-Web, a Minecraft server for Java and Bedrock, a speed-test page.</p></div>
+      <div class="cell"><h3>Jellyfin</h3><span class="tag">LXC · 2 cores · 1 GB</span><p>Media streaming with hardware transcoding on the Ryzen iGPU. The library comes from the vault.</p></div>
+      <div class="cell"><h3>Backup server</h3><span class="tag">LXC · 1 core · 1 GB</span><p>Proxmox Backup Server, with its datastore on the vault mirror and scheduled pruning.</p></div>
+      <div class="cell"><h3>Gateway</h3><span class="tag">LXC · 1 core · 512 MB</span><p>A Tailscale exit node, so my traffic can come home from anywhere. Also the LAN's time server.</p></div>
+      <div class="cell"><h3>DNS standby</h3><span class="tag">LXC · 1 core · 1 GB</span><p>A second AdGuard Home, ready to take over from the Pi.</p></div>
+      <div class="cell"><h3>Windows 11</h3><span class="tag">VM · on demand</span><p>TPM 2.0 and Secure Boot. Takes the RTX 3090 when the AI server is off.</p></div>
+      <div class="cell"><h3>Sandbox</h3><span class="tag">VM · on demand</span><p>A throwaway Debian for testing.</p></div>
+      <div class="cell wide"><h3>Raspberry Pi 4</h3><span class="tag">Outside the host</span><p>AdGuard Home filters DNS for the whole LAN. It is also the second Tailscale exit node, and drives a kiosk display.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">6</span> Backups</h2>
+    <div class="flow">
+      <div><span class="k">Weekly</span><b>Every guest</b><p>Snapshots to Proxmox Backup Server on the vault mirror</p></div>
+      <div><span class="k">Daily</span><b>Home Assistant</b><p>Full backup to an off-site cloud drive</p></div>
+      <div><span class="k">Daily · weekly</span><b>Agent state</b><p>Backup and snapshot to a private Git repository</p></div>
+    </div>
+  </section>
+  </main>
+
+  <footer>
+    <span>Rev 2026.12 · shatrix.github.io/homelab</span>
+    <a href="../">← Sherif Mousa, the full datasheet</a>
+    <span>AN-01</span>
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var ds = document.querySelectorAll(".diagram");
+    function show(d) { d.classList.add("in"); }
+    function ready(d) { return d.getBoundingClientRect().top < window.innerHeight; }
+    if (!("IntersectionObserver" in window)) { ds.forEach(show); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting || ready(e.target)) { show(e.target); io.unobserve(e.target); } });
+    }, { threshold: 0.01 });
+    ds.forEach(function (d) { if (ready(d)) show(d); else io.observe(d); });
+    window.addEventListener("scroll", function onScroll() {
+      var remaining = 0;
+      ds.forEach(function (d) {
+        if (!d.classList.contains("in")) {
+          if (ready(d)) { show(d); io.unobserve(d); }
+          else remaining++;
+        }
+      });
+      if (!remaining) window.removeEventListener("scroll", onScroll);
+    }, { passive: true });
+  })();
+</script>
+<script>
+  (function () {
+    var root = document.documentElement, btn = document.querySelector(".mode");
+    function current() { return root.dataset.theme === "light" ? "light" : "dark"; }
+    function paint() {
+      var cur = current();
+      btn.querySelectorAll("span").forEach(function (s) { s.classList.toggle("on", s.dataset.m === cur); });
+      btn.setAttribute("aria-label", "Switch to " + (cur === "dark" ? "light" : "dark") + " theme");
+    }
+    btn.addEventListener("click", function () {
+      var next = current() === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("theme", next); } catch (e) {}
+      paint();
+    });
+    paint();
+  })();
+</script>
+</body>
+</html>
