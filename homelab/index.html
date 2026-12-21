@@ -477,7 +477,7 @@ footer q { font-style: italic; }
     <div><dt>GPU</dt><dd>24<span class="u">GB VRAM</span></dd></div>
     <div><dt>Storage</dt><dd>11<span class="u">TB raw</span></dd></div>
     <div><dt>Guests</dt><dd>6 + 4<span class="u">VM · LXC</span></dd></div>
-    <div><dt>Containers</dt><dd>36<span class="u">Docker</span></dd></div>
+    <div><dt>Containers</dt><dd>38<span class="u">Docker</span></dd></div>
   </dl>
 
   <section>
@@ -558,14 +558,15 @@ footer q { font-style: italic; }
             <h3>Language</h3>
             <dl>
               <dt>llama.cpp server</dt><dd>Qwen4-35B-A3B and Qwen3.8-27B, both with vision, 128K context</dd>
-              <dt>Ollama</dt><dd>Small vision and embedding models</dd>
+              <dt>Ollama</dt><dd>Local LLM server</dd>
               <dt>RAG</dt><dd>ChromaDB, an assistant and an admin app in Streamlit</dd>
             </dl>
           </div>
           <div class="aic">
             <h3>Image &amp; video</h3>
             <dl>
-              <dt>FLUX.2 web UI</dt><dd>FLUX.2, Qwen-Image and MiniMax image models, 4-bit</dd>
+              <dt>Qwen-Image-2.1</dt><dd>Local Qwen web UI · 4-bit image generation</dd>
+              <dt>FLUX.2-dev</dt><dd>FLUX.2 web UI · 4-bit, with MiniMax-H3-Image</dd>
               <dt>ComfyUI · Forge</dt><dd>Node graphs and classic Stable Diffusion</dd>
               <dt>Wan 2.2</dt><dd>Headless image-to-video pipeline</dd>
             </dl>
@@ -588,7 +589,7 @@ footer q { font-style: italic; }
         <div class="layer"><span class="ln">VM</span><b>Ubuntu · CUDA · Docker</b><span class="li">6 vCPU · 16 GB · 500 GB on the fast pool</span></div>
         <div class="layer base"><span class="ln">GPU</span><b>RTX 3090 · 24 GB</b><span class="li">Full PCIe passthrough with VFIO</span></div>
       </div>
-      <figcaption><b>Fig. 3.</b> Shared RTX 3090 layout. Core services stay loaded; heavier models start on demand to share the 24 GB VRAM.</figcaption>
+      <figcaption><b>Fig. 3.</b> Shared RTX 3090 layout. Language, image, video, speech and cloud services share the 24 GB VRAM.</figcaption>
     </figure>
   </section>
 
@@ -598,21 +599,21 @@ footer q { font-style: italic; }
       <div class="cell"><h3>Agent server</h3><span class="tag">VM · 4 vCPU · 12 GB</span><p>My always-on agent team on a hosted model, with builder, reviewer and tester profiles. Voice through the AI server, its own dashboards, state backed up daily.</p></div>
       <div class="cell"><h3>AI server</h3><span class="tag">VM · 6 vCPU · 16 GB · RTX 3090</span><p>Language, image, video and speech models, plus the photo library and the private cloud. See Fig. 3.</p></div>
       <div class="cell"><h3>Home Assistant</h3><span class="tag">VM · 2 vCPU · 4 GB</span><p>About 486 devices and 16 automations, with a full backup off-site every day.</p></div>
-      <div class="cell"><h3>Apps</h3><span class="tag">VM · 6 vCPU · 12 GB</span><p>CasaOS and Docker: single sign-on with Authentik, a Pixelfed instance, Calibre-Web, a Minecraft server for Java and Bedrock, a speed-test page.</p></div>
-      <div class="cell"><h3>Jellyfin</h3><span class="tag">LXC · 2 cores · 1 GB</span><p>Media streaming with hardware transcoding on the Ryzen iGPU. The library comes from the vault.</p></div>
-      <div class="cell"><h3>Backup server</h3><span class="tag">LXC · 1 core · 1 GB</span><p>Proxmox Backup Server, with its datastore on the vault mirror and scheduled pruning.</p></div>
+      <div class="cell"><h3>Apps</h3><span class="tag">VM · 6 vCPU · 12 GB</span><p>CasaOS and Docker: single sign-on with Authentik, a Pixelfed instance, Calibre-Web, Navidrome, TubeSync, Portainer, a Minecraft server for Java and Bedrock, a speed-test page.</p></div>
+      <div class="cell"><h3>Jellyfin</h3><span class="tag">LXC · 2 cores · 1 GB</span><p>Media streaming with the Ryzen iGPU passed through for transcoding. The library comes from the vault.</p></div>
+      <div class="cell"><h3>Backup server</h3><span class="tag">LXC · 1 core · 1 GB</span><p>Proxmox Backup Server, with its datastore on the vault mirror and scheduled pruning and garbage collection.</p></div>
       <div class="cell"><h3>Gateway</h3><span class="tag">LXC · 1 core · 512 MB</span><p>A Tailscale exit node, so my traffic can come home from anywhere. Also the LAN's time server.</p></div>
       <div class="cell"><h3>DNS standby</h3><span class="tag">LXC · 1 core · 1 GB</span><p>A second AdGuard Home, ready to take over from the Pi.</p></div>
       <div class="cell"><h3>Windows 11</h3><span class="tag">VM · on demand</span><p>TPM 2.0 and Secure Boot. Takes the RTX 3090 when the AI server is off.</p></div>
       <div class="cell"><h3>Sandbox</h3><span class="tag">VM · on demand</span><p>A throwaway Debian for testing.</p></div>
-      <div class="cell wide"><h3>Raspberry Pi 4</h3><span class="tag">Outside the host</span><p>AdGuard Home filters DNS for the whole LAN. It is also the second Tailscale exit node, and drives a kiosk display.</p></div>
+      <div class="cell wide"><h3>Raspberry Pi 4</h3><span class="tag">Outside the host</span><p>AdGuard Home filters DNS for the whole LAN. It is also the second Tailscale exit node, and runs system monitoring.</p></div>
     </div>
   </section>
 
   <section>
     <h2><span class="n">6</span> Backups</h2>
     <div class="flow">
-      <div><span class="k">Weekly</span><b>Every guest</b><p>Snapshots to Proxmox Backup Server on the vault mirror</p></div>
+      <div><span class="k">Weekly</span><b>Core guests</b><p>Snapshots to Proxmox Backup Server on the vault mirror</p></div>
       <div><span class="k">Daily</span><b>Home Assistant</b><p>Full backup to an off-site cloud drive</p></div>
       <div><span class="k">Daily · weekly</span><b>Agent state</b><p>Backup and snapshot to a private Git repository</p></div>
     </div>
